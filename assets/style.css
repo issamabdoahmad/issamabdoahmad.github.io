@@ -157,3 +157,8 @@ a.card .more { margin-top: auto; padding-top: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .reveal-on .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+.brand-head { display: flex; align-items: center; gap: 24px; margin-bottom: 8px; }
+.brand-head h1 { margin-bottom: 0; }
+.brand-logo { width: 150px; height: 150px; flex: none; }
+@media (max-width: 600px) { .brand-logo { width: 96px; height: 96px; } .brand-head { gap: 16px; } }
