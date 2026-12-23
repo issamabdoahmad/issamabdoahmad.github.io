@@ -249,3 +249,14 @@ html:not(.js) .needs-js { display: none; }
   .sec > h2 { font-size: 13pt; }
   .rows > li { break-inside: avoid; padding: 5pt 0; }
 }
+
+/* Narrow phones */
+@media (max-width: 385px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .site-header .wrap { gap: 8px; }
+  .brand { font-size: clamp(0.95rem, 4.7vw, 1.05rem); }
+  .menu-btn, .lang { padding: 11px 9px; font-size: 0.9rem; }
+  .trip-pic { margin: 0 -16px; }
+  .opts button { padding: 10px 6px; font-size: 0.9rem; }
+  .areas { grid-template-columns: 1fr; }
+}
