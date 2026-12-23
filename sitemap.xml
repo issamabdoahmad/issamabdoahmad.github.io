@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://issamabdoahmad.com/</loc></url>
-  <url><loc>https://issamabdoahmad.com/research.html</loc></url>
-  <url><loc>https://issamabdoahmad.com/teaching.html</loc></url>
-  <url><loc>https://issamabdoahmad.com/hiking.html</loc></url>
-  <url><loc>https://issamabdoahmad.com/hiking-guidelines.html</loc></url>
-  <url><loc>https://issamabdoahmad.com/cv.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://issamabdoahmad.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/"/></url>
+  <url><loc>https://issamabdoahmad.com/research.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/research.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/research.html"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/research.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/research.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/research.html"/></url>
+  <url><loc>https://issamabdoahmad.com/teaching.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/teaching.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/teaching.html"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/teaching.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/teaching.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/teaching.html"/></url>
+  <url><loc>https://issamabdoahmad.com/hiking.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/hiking.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/hiking.html"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/hiking.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/hiking.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/hiking.html"/></url>
+  <url><loc>https://issamabdoahmad.com/hiking-guidelines.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/hiking-guidelines.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/hiking-guidelines.html"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/hiking-guidelines.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/hiking-guidelines.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/hiking-guidelines.html"/></url>
+  <url><loc>https://issamabdoahmad.com/cv.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/cv.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/cv.html"/></url>
+  <url><loc>https://issamabdoahmad.com/fr/cv.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://issamabdoahmad.com/cv.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://issamabdoahmad.com/fr/cv.html"/></url>
 </urlset>
