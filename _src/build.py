@@ -3,7 +3,7 @@
 Edit the text below, then run:  python3 _src/build.py
 T("English", "Francais") holds both languages side by side, so they stay in step.
 """
-import csv, hashlib, html, json, pathlib
+import hashlib, html, json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://issamabdoahmad.com"
@@ -22,14 +22,6 @@ WHATSAPP = "https://chat.whatsapp.com/HbyqGqVwiHNGXNXhmYGpWw"
 EXT = 'target="_blank" rel="noopener"'
 
 VER = lambda f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8]  # new address whenever the file changes
-
-# ---------- scenery: the shape of the home page mountains ----------
-DATA = [(int(r["year"]), float(r["quebec"]), float(r["ontario"]))
-        for r in csv.DictReader(open(ROOT / "_src/ridge.csv"))]
-N = len(DATA)
-def path(col, top, close=False):
-    p = " ".join(f"{'M' if i == 0 else 'L'}{i * 1000 / (N - 1):.1f} {1000 - r[col] / top * 1000:.1f}" for i, r in enumerate(DATA))
-    return p + (" L1000 1000 L0 1000Z" if close else "")
 
 # ---------- shell ----------
 PAGES = ["index", "research", "teaching", "hiking", "hiking-guidelines", "cv"]
@@ -119,7 +111,6 @@ PERSON = {"@type": "Person", "@id": SITE + "/#person", "name": "Issam Abdo Ahmad
 
 # ---------- home ----------
 def home():
-    top = 16
     body = f"""<section class="hero">
   <div class="wrap hero-top">
     <div class="hero-copy">
@@ -128,10 +119,7 @@ def home():
         'Je suis économiste appliqué à Montréal. À titre de directeur principal par intérim, Analytique et intégration stratégique, à la CEDEC, je dirige des recherches sur les marchés du travail au Québec, les disparités économiques régionales et le développement économique communautaire. J’enseigne aussi l’économie, et je passe mon temps libre en sentier.')}</p>
       <div class="actions"><a class="btn" href="/assets/docs/cv.pdf">{T('Download CV (PDF)','Télécharger mon CV (PDF, en anglais)')}</a></div>
     </div>
-    <div class="sun"><img src="/assets/img/portrait.webp" width="600" height="600" alt="{T('Portrait of Issam Abdo Ahmad','Portrait d’Issam Abdo Ahmad')}" fetchpriority="high"></div>
-  </div>
-  <div class="range">
-    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="{path(2, top, True)}"/><path class="front" d="{path(1, top, True)}"/></svg>
+    <div class="portrait"><img src="/assets/img/portrait.webp" width="600" height="600" alt="{T('Portrait of Issam Abdo Ahmad','Portrait d’Issam Abdo Ahmad')}" fetchpriority="high"></div>
   </div>
 </section>
 <div class="wrap">
@@ -164,9 +152,8 @@ def home():
           "Issam Abdo Ahmad (Issam Ahmad), économiste appliqué à Montréal : recherche sur les marchés du travail et le développement régional, tutorat en économie et randonnées de groupe."), body, ld=ld)
 
 def scatter():
-    """Decoration drawn from the same data: Ontario's rate (x) against Québec's (y)."""
-    dots = "".join(f'<circle cx="{40 + (o - 4.5) / 6.8 * 240:.0f}" cy="{138 - (q - 3.5) / 11.5 * 126:.0f}" r="5" fill="var({"--sun" if y >= 2018 else "--accent"})" opacity=".85"/>' for y, q, o in DATA)
-    return dots
+    """Decoration for the Research card."""
+    return '''<circle cx="96" cy="81" r="5" fill="var(--accent)" opacity=".85"/><circle cx="125" cy="62" r="5" fill="var(--accent)" opacity=".85"/><circle cx="135" cy="56" r="5" fill="var(--accent)" opacity=".85"/><circle cx="114" cy="70" r="5" fill="var(--accent)" opacity=".85"/><circle cx="125" cy="67" r="5" fill="var(--accent)" opacity=".85"/><circle cx="114" cy="61" r="5" fill="var(--accent)" opacity=".85"/><circle cx="227" cy="23" r="5" fill="var(--accent)" opacity=".85"/><circle cx="248" cy="21" r="5" fill="var(--accent)" opacity=".85"/><circle cx="199" cy="33" r="5" fill="var(--accent)" opacity=".85"/><circle cx="160" cy="43" r="5" fill="var(--accent)" opacity=".85"/><circle cx="128" cy="56" r="5" fill="var(--accent)" opacity=".85"/><circle cx="96" cy="65" r="5" fill="var(--accent)" opacity=".85"/><circle cx="58" cy="72" r="5" fill="var(--accent)" opacity=".85"/><circle cx="58" cy="71" r="5" fill="var(--accent)" opacity=".85"/><circle cx="100" cy="62" r="5" fill="var(--accent)" opacity=".85"/><circle cx="216" cy="44" r="5" fill="var(--accent)" opacity=".85"/><circle cx="262" cy="37" r="5" fill="var(--accent)" opacity=".85"/><circle cx="266" cy="32" r="5" fill="var(--accent)" opacity=".85"/><circle cx="220" cy="42" r="5" fill="var(--accent)" opacity=".85"/><circle cx="188" cy="50" r="5" fill="var(--accent)" opacity=".85"/><circle cx="199" cy="47" r="5" fill="var(--accent)" opacity=".85"/><circle cx="178" cy="51" r="5" fill="var(--accent)" opacity=".85"/><circle cx="135" cy="63" r="5" fill="var(--accent)" opacity=".85"/><circle cx="104" cy="74" r="5" fill="var(--accent)" opacity=".85"/><circle cx="82" cy="83" r="5" fill="var(--accent)" opacity=".85"/><circle cx="104" cy="80" r="5" fill="var(--accent)" opacity=".85"/><circle cx="132" cy="81" r="5" fill="var(--accent)" opacity=".85"/><circle cx="125" cy="77" r="5" fill="var(--accent)" opacity=".85"/><circle cx="121" cy="83" r="5" fill="var(--accent)" opacity=".85"/><circle cx="114" cy="87" r="5" fill="var(--accent)" opacity=".85"/><circle cx="107" cy="85" r="5" fill="var(--accent)" opacity=".85"/><circle cx="107" cy="95" r="5" fill="var(--accent)" opacity=".85"/><circle cx="114" cy="95" r="5" fill="var(--accent)" opacity=".85"/><circle cx="206" cy="80" r="5" fill="var(--accent)" opacity=".85"/><circle cx="192" cy="87" r="5" fill="var(--accent)" opacity=".85"/><circle cx="164" cy="89" r="5" fill="var(--accent)" opacity=".85"/><circle cx="164" cy="90" r="5" fill="var(--accent)" opacity=".85"/><circle cx="149" cy="91" r="5" fill="var(--accent)" opacity=".85"/><circle cx="142" cy="90" r="5" fill="var(--accent)" opacity=".85"/><circle cx="121" cy="92" r="5" fill="var(--accent)" opacity=".85"/><circle cx="114" cy="97" r="5" fill="var(--accent)" opacity=".85"/><circle cx="96" cy="110" r="5" fill="var(--accent)" opacity=".85"/><circle cx="82" cy="116" r="5" fill="var(--sun)" opacity=".85"/><circle cx="75" cy="120" r="5" fill="var(--sun)" opacity=".85"/><circle cx="227" cy="79" r="5" fill="var(--sun)" opacity=".85"/><circle cx="167" cy="110" r="5" fill="var(--sun)" opacity=".85"/><circle cx="79" cy="129" r="5" fill="var(--sun)" opacity=".85"/><circle cx="79" cy="127" r="5" fill="var(--sun)" opacity=".85"/><circle cx="128" cy="118" r="5" fill="var(--sun)" opacity=".85"/><circle cx="153" cy="115" r="5" fill="var(--sun)" opacity=".85"/>'''
 
 # ---------- research ----------
 def pub(title, meta, rows, links, cite):

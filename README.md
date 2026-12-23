@@ -15,7 +15,6 @@ The pages are generated. Do not edit the `.html` files by hand, because the next
 | Colours and layout | `assets/style.css` |
 | Interactive parts | `assets/site.js` |
 | CV file | replace `assets/docs/cv.pdf`, same file name |
-| Shape of the home page mountains | `_src/ridge.csv` |
 | Link preview images | `python3 _src/images.py` |
 
 Keep `CNAME` and `google229d0d86ad0c3923.html`: they connect the domain and Google Search Console.
