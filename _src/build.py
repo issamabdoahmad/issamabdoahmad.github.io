@@ -202,30 +202,31 @@ def research():
     return shell("research", T("Research | Issam Abdo Ahmad", "Recherche | Issam Abdo Ahmad"), T("Publications and research by Issam Abdo Ahmad on labour markets, health and firm performance, with plain language summaries.", "Publications et recherches d’Issam Abdo Ahmad sur les marchés du travail, la santé et la performance des entreprises, avec des résumés en langage clair."), body, ld=ld)
 
 # ---------- teaching ----------
-# Short summaries of real Superprof reviews, in our own words: (first name, English, French).
-# To show a student's exact words, add them as a fourth item: ("Jad", "...", "...", "exact words"). The card becomes a quote.
+# Exact words from Superprof reviews: (first name, context in English, context in French, quote).
+# Never edit a quote. Take whole sentences only, and only with the student's consent.
 REVIEWS = [
-    ("Jad", "Puts Issam ahead of every other tutor they have worked with on Superprof.", "Place Issam devant tous les autres tuteurs essayés sur Superprof."),
-    ("Arya", "Had steady support through a first year university economics course.", "A eu un soutien constant tout au long d’un cours d’économie de première année à l’université."),
-    ("Ibrahim", "Learned what mattered in each lecture and skipped the rest.", "A appris l’essentiel de chaque cours magistral, sans se perdre dans le superflu."),
-    ("Manmeet", "Never felt foolish for asking a question.", "Ne s’est jamais senti ridicule en posant une question."),
-    ("Dominic", "Liked seeing the notes take shape live on the iPad.", "A aimé voir les notes prendre forme en direct sur l’iPad."),
-    ("David", "Is a parent whose child passed a summer exam after four weeks of sessions.", "Est un parent dont l’enfant a réussi son examen d’été après quatre semaines de séances."),
+    ("Jad", "", "", "By far and hands down the best tutor I have ever had on this platform."),
+    ("Arya", "first year university economics", "économie, première année d’université", "He explains everything clearly and gives great examples to help me understand."),
+    ("Steevi", "first year economics", "économie, première année", "Issam is a phenomenal tutor that has not only helped me excel in first year economics, but has made the learning process actually enjoyable!"),
+    ("Nnenna", "", "", "Thanks to his unwavering support, I began to believe in my own capabilities and saw a remarkable improvement in my grades."),
+    ("Manmeet", "", "", "He teaches well and does not make you feel unintelligent when you ask questions."),
+    ("Dominic", "", "", "He is great at simplifying concepts and he writes down notes in real time on his iPad."),
+    ("Ibrahim", "non business student", "étudiant hors du domaine des affaires", "Issam was able to break down the lectures and effectively teach me all the main stuff while leaving out the fluff."),
+    ("Amandi", "macroeconomics", "macroéconomie", "He breaks down the lessons and tailors them according to my upcoming exams."),
+    ("Max", "", "", "Very, very reasonable prices for the incredible quality of explanations provided."),
+    ("David", "parent of a student", "parent d’un élève", "His patience and exercise model is efficient and effortless. More importantly, it works."),
 ]
 def reviews():
-    based = lambda n: T(f"Summary of {n}’s review", f"Résumé de l’avis " + ("d’" if n[0] in "AEIOUY" else "de ") + n)
     quote = lambda q: f'<blockquote class="rev-t" lang="en">“{html.escape(q)}”</blockquote>'
     themes = T([("Clear explanations.", "This comes up more than anything else: difficult ideas, broken down into simple steps."), ("Patience.", "Students feel comfortable asking questions."), ("Availability.", "Quick replies, and extra time around exams."), ("Useful notes.", "Written live during the session and kept for later.")],
                [("Des explications claires.", "C’est ce qui revient le plus souvent : des idées difficiles, décomposées en étapes simples."), ("De la patience.", "Les étudiants se sentent à l’aise de poser des questions."), ("De la disponibilité.", "Des réponses rapides, et plus de temps à l’approche des examens."), ("Des notes utiles.", "Écrites en direct pendant la séance et conservées pour plus tard.")])
     points = "".join(f"<li><strong>{a}</strong> {b}</li>" for a, b in themes)
-    all_quotes = all(len(r) == 4 for r in REVIEWS)
-    lead = "" if all_quotes else T(" The cards below summarize a few of the reviews.", " Les cartes ci-dessous résument quelques avis.")
-    cards = "".join(f'<li class="rev">{quote(q[0]) if q else f"<p class={chr(34)}rev-t{chr(34)}>{T(e, f)}</p>"}<p class="rev-n">{T(f"{n}, on Superprof", f"{n}, sur Superprof") if q else based(n)}</p></li>' for n, e, f, *q in REVIEWS)
+    who = lambda n, e, f: n + (", " + T(e, f) if e else "")
+    cards = "".join(f'<li class="rev">{quote(q)}<p class="rev-n">{who(n, e, f)}</p></li>' for n, e, f, q in REVIEWS)
     arrow = lambda d: f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
-    return f"""<p>{T('Students rate me 5 out of 5 on Superprof, across 48 reviews. Here is what they mention most often.','Les étudiants me donnent 5 sur 5 sur Superprof, avec 48 avis. Voici ce qui revient le plus souvent.')}</p>
+    return f"""<p>{T('I am rated 5 out of 5 on Superprof, with 48 reviews and recommendations. Here is what people mention most often.','Ma note sur Superprof est de 5 sur 5, avec 48 avis et recommandations. Voici ce qui revient le plus souvent.')}</p>
 <ul class="plain">{points}</ul>
-{f"<p>{lead.strip()}</p>" if lead else ""}
-<div class="deck" role="group" aria-label="{T('Student reviews','Avis des étudiants')}"><ul class="revs">{cards}</ul>
+{T('','<p>Les citations sont dans leur version originale anglaise.</p>')}<div class="deck" role="group" aria-label="{T('Student reviews','Avis des étudiants')}"><ul class="revs">{cards}</ul>
 <div class="deck-nav no-js-hide"><button type="button" class="arrow" data-go="-1" aria-label="{T('Previous review','Avis précédent')}">{arrow('M15 5l-7 7 7 7')}</button><span class="count" aria-live="polite"></span><button type="button" class="arrow" data-go="1" aria-label="{T('Next review','Avis suivant')}">{arrow('M9 5l7 7-7 7')}</button></div></div>
 <p><a href="{SUPERPROF}" {EXT}>{T('Read the full reviews on Superprof','Lire les avis complets sur Superprof')}</a></p>"""
 
