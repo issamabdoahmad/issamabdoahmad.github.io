@@ -4,7 +4,6 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var num = function (v, d) { return v.toLocaleString(fr ? "fr-CA" : "en-CA", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
-  var pct = function (v) { return num(v, 1) + (fr ? "\u00a0%" : "%"); };
   var cash = function (v) { v = Math.round(v * 2) / 2; var d = v % 1 ? 2 : 0; return fr ? num(v, d) + "\u00a0$" : "$" + num(v, d); };
 
   // Menu
@@ -13,40 +12,6 @@
     var setMenu = function (open) { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
     btn.addEventListener("click", function () { setMenu(!nav.classList.contains("open")); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); btn.focus(); } });
-  }
-
-  // Unemployment ridge (home) and chart (research)
-  var raw = $("#series");
-  if (raw) {
-    var S = JSON.parse(raw.textContent), n = S.length;
-    $$("[data-scrub]").forEach(function (box) {
-      var input = $("input", box);
-      var show = function (i) {
-        var r = S[i];
-        box.style.setProperty("--x", i / (n - 1));
-        box.style.setProperty("--y", r[1] / box.dataset.max * 100);
-        input.value = i;
-        input.setAttribute("aria-valuetext", r[0] + (fr ? " : Québec " : ": Québec ") + pct(r[1]) + ", Ontario " + pct(r[2]));
-        $$("[data-r=year]").forEach(function (e) { e.textContent = r[0]; });
-        $$("[data-r=q]").forEach(function (e) { e.textContent = pct(r[1]); });
-        $$("[data-r=o]").forEach(function (e) { e.textContent = pct(r[2]); });
-        var gap = Math.round((r[1] - r[2]) * 10) / 10, el = $("[data-r=gap]");
-        if (el) {
-          var g = num(Math.abs(gap), 1);
-          el.textContent = gap === 0 ? (fr ? "Les deux taux sont égaux." : "The two rates are equal.")
-            : fr ? "Le taux du Québec est " + (gap > 0 ? "plus élevé" : "plus bas") + " de " + g + (Math.abs(gap) < 2 ? " point." : " points.")
-            : "Québec\u2019s rate is " + g + (g === "1.0" ? " point " : " points ") + (gap > 0 ? "higher." : "lower.");
-        }
-      };
-      input.addEventListener("input", function () { show(+input.value); });
-      var at = function (e) {
-        var b = box.getBoundingClientRect();
-        show(Math.max(0, Math.min(n - 1, Math.round((e.clientX - b.left) / b.width * (n - 1)))));
-      };
-      box.addEventListener("pointermove", at);
-      box.addEventListener("pointerdown", at);
-      show(n - 1);
-    });
   }
 
   // Copy a citation

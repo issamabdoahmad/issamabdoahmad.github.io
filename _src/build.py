@@ -23,34 +23,13 @@ EXT = 'target="_blank" rel="noopener"'
 
 VER = lambda f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8]  # new address whenever the file changes
 
-# ---------- data ----------
+# ---------- scenery: the shape of the home page mountains ----------
 DATA = [(int(r["year"]), float(r["quebec"]), float(r["ontario"]))
-        for r in csv.DictReader(open(ROOT / "assets/data/unemployment-quebec-ontario.csv"))]
-# Claims made in the text, checked against the data at every build.
-assert all(q > o for y, q, o in DATA if y <= 2008) and all(q < o for y, q, o in DATA if y >= 2018)
-assert max(DATA, key=lambda r: r[1])[:2] == (1983, 14.2) and min(DATA, key=lambda r: r[1])[:2] == (2022, 4.3)
-assert max(DATA, key=lambda r: r[1] - r[2])[0] == 1989 and DATA[-1] == (2025, 5.6, 7.7)
+        for r in csv.DictReader(open(ROOT / "_src/ridge.csv"))]
 N = len(DATA)
 def path(col, top, close=False):
     p = " ".join(f"{'M' if i == 0 else 'L'}{i * 1000 / (N - 1):.1f} {1000 - r[col] / top * 1000:.1f}" for i, r in enumerate(DATA))
     return p + (" L1000 1000 L0 1000Z" if close else "")
-def series(): return f'<script type="application/json" id="series">{json.dumps(DATA)}</script>'
-
-def gap_polys(top):
-    """Shade between the lines, split where they cross."""
-    X = lambda i: i * 1000 / (N - 1); Y = lambda v: 1000 - v / top * 1000
-    out = {"gq": "", "go": ""}
-    for i in range(N - 1):
-        (_, q0, o0), (_, q1, o1) = DATA[i], DATA[i + 1]
-        d0, d1 = q0 - o0, q1 - o1
-        cuts = [0, 1] if d0 * d1 >= 0 else [0, d0 / (d0 - d1), 1]
-        for a, b in zip(cuts, cuts[1:]):
-            mid = d0 + (d1 - d0) * (a + b) / 2
-            if abs(mid) < 1e-9: continue
-            at = lambda u, v0, v1: Y(v0 + (v1 - v0) * u)
-            xa, xb = X(i + a), X(i + b)
-            out["gq" if mid > 0 else "go"] += f"M{xa:.1f} {at(a,q0,q1):.1f}L{xb:.1f} {at(b,q0,q1):.1f}L{xb:.1f} {at(b,o0,o1):.1f}L{xa:.1f} {at(a,o0,o1):.1f}Z"
-    return out
 
 # ---------- shell ----------
 PAGES = ["index", "research", "teaching", "hiking", "hiking-guidelines", "cv"]
@@ -151,17 +130,8 @@ def home():
     </div>
     <div class="sun"><img src="/assets/img/portrait.webp" width="600" height="600" alt="{T('Portrait of Issam Abdo Ahmad','Portrait d’Issam Abdo Ahmad')}" fetchpriority="high"></div>
   </div>
-  <div class="range" data-scrub data-max="{top}">
+  <div class="range">
     <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="back" d="{path(2, top, True)}"/><path class="front" d="{path(1, top, True)}"/></svg>
-    <div class="pin"></div>
-    <input type="range" min="0" max="{N-1}" value="{N-1}" step="1" aria-label="{T('Year, 1976 to 2025','Année, de 1976 à 2025')}">
-  </div>
-  <div class="legend">
-    <div class="wrap">
-      <p><strong>{T('This landscape is real data.','Ce paysage est fait de vraies données.')}</strong> {T('The front ridge is Québec’s unemployment rate from 1976 to 2025, and the one behind it is Ontario’s. For decades Québec’s stood taller. Now Ontario’s does.',
-        'La crête à l’avant est le taux de chômage du Québec de 1976 à 2025, et celle de derrière est le taux de l’Ontario. Pendant des décennies, celle du Québec dominait. Aujourd’hui, c’est celle de l’Ontario.')} <span class="no-js-hide">{T('Move across the ridge to explore it.','Parcourez la crête pour l’explorer.')}</span> <a href="{url('research')}#chart">{T('See the full chart and source','Voir le graphique complet et la source')}</a></p>
-      <dl class="reading"><div><dt>{T('Year','Année')}</dt><dd data-r="year">2025</dd></div><div><dt>Québec</dt><dd data-r="q">{T('5.6%','5,6 %')}</dd></div><div><dt>Ontario</dt><dd data-r="o">{T('7.7%','7,7 %')}</dd></div></dl>
-    </div>
   </div>
 </section>
 <div class="wrap">
@@ -187,8 +157,7 @@ def home():
     <div><h3>{T('About a course','Pour un cours')}</h3><p>{T('Start with a free 15 minute consultation.','Commencez par une consultation gratuite de 15 minutes.')}</p><a href="{CALENDLY}" {EXT}>{T('Book a time','Choisir un moment')}</a></div>
     <div><h3>{T('About a hike','Pour une randonnée')}</h3><p>{T('Upcoming hikes are announced on Instagram, Facebook and WhatsApp.','Les prochaines sorties sont annoncées sur Instagram, Facebook et WhatsApp.')}</p><a href="{INSTAGRAM}" {EXT}>{T('Follow MTLRoadTrips','Suivre MTLRoadTrips')}</a></div>
   </div>''', full=True)}
-</div>
-{series()}"""
+</div>"""
     ld = {"@context": "https://schema.org", "@graph": [PERSON, {"@type": "WebSite", "url": SITE + "/", "name": "Issam Abdo Ahmad", "inLanguage": ["en", "fr"]}]}
     return shell("index", T("Issam Abdo Ahmad, applied economist in Montréal", "Issam Abdo Ahmad, économiste appliqué à Montréal"),
         T("Issam Abdo Ahmad (Issam Ahmad), applied economist in Montréal: research on labour markets and regional development, economics tutoring, and group hikes.",
@@ -205,29 +174,6 @@ def pub(title, meta, rows, links, cite):
     return f'<article class="pub"><h3>{title}</h3><p class="meta">{meta}</p><dl>{dl}</dl><div class="links">{links}<button class="linkbtn no-js-hide" type="button" data-copy="{html.escape(cite, quote=True)}">{T("Copy citation","Copier la référence")}</button></div></article>'
 
 def research():
-    top = 16
-    g = gap_polys(top)
-    X = lambda y: (y - 1976) / (N - 1) * 100
-    Y = lambda v: 100 - v / top * 100
-    grid = "".join(f'<line class="gl" x1="0" x2="1000" y1="{Y(v)*10:.0f}" y2="{Y(v)*10:.0f}"/>' for v in (0, 4, 8, 12, 16))
-    ticks = "".join(f'<span class="tick y" style="top:{Y(v)}%">{v}{T("%"," %") if v == 16 else ""}</span>' for v in (0, 4, 8, 12, 16))
-    ticks += "".join(f'<span class="tick x" style="left:{X(y):.2f}%">{y}</span>' for y in (1980, 1990, 2000, 2010, 2020))
-    fmt = lambda v: f"{v:.1f}" if LANG == "en" else f"{v:.1f}".replace(".", ",")
-    table = "".join(f"<tr><td>{y}</td><td>{fmt(q)}</td><td>{fmt(o)}</td></tr>" for y, q, o in reversed(DATA))
-    chart = f"""<figure class="chart">
-  <div class="body"><p>{T('In every year from 1976 to 2008, unemployment was higher in Québec than in Ontario. The gap was widest in 1989, at 4.6 points. The two rates then stayed close for about a decade, and in every year since 2018 Québec’s has been the lower one. In 2025 it averaged 5.6%, against 7.7% in Ontario.',
-    'Chaque année de 1976 à 2008, le chômage a été plus élevé au Québec qu’en Ontario. L’écart a culminé en 1989, à 4,6 points. Les deux taux sont ensuite restés proches pendant une dizaine d’années, et chaque année depuis 2018, celui du Québec est le plus bas. En 2025, il s’établissait en moyenne à 5,6 %, contre 7,7 % en Ontario.')}</p></div>
-  <div class="plot" data-scrub data-max="{top}">
-    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="{T('Line chart of annual unemployment rates in Québec and Ontario, 1976 to 2025. The values are in the table below.','Graphique linéaire des taux de chômage annuels au Québec et en Ontario, de 1976 à 2025. Les valeurs figurent dans le tableau ci-dessous.')}">{grid}<path class="gq" d="{g['gq']}"/><path class="go" d="{g['go']}"/><path class="o" d="{path(2, top)}"/><path class="q" d="{path(1, top)}"/></svg>
-    {ticks}
-    <span class="tag cq" style="left:{X(1984.6)}%;top:{Y(14.4)}%">Québec</span><span class="tag co" style="left:{X(1985.5)}%;top:{Y(4.4)}%">Ontario</span>
-    <span class="cur no-js-hide"></span>
-    <input type="range" min="0" max="{N-1}" value="{N-1}" step="1" aria-label="{T('Year, 1976 to 2025','Année, de 1976 à 2025')}">
-  </div>
-  <p class="now no-js-hide"><strong data-r="year">2025</strong>{T(':',' :')} Québec <strong data-r="q"></strong>, Ontario <strong data-r="o"></strong>. <span data-r="gap"></span></p>
-  <figcaption class="src">{T('Annual average unemployment rate, population aged 15 and over. Adapted from Statistics Canada, Labour Force Survey,','Taux de chômage annuel moyen, population de 15 ans et plus. Adapté de Statistique Canada, Enquête sur la population active,')} <a href="https://www150.statcan.gc.ca/t1/tbl1/{T('en','fr')}/tv.action?pid=1410032701" {EXT}>{T('Table 14-10-0327-01','tableau 14-10-0327-01')}</a>. {T('This does not constitute an endorsement by Statistics Canada of this product.','Cela ne constitue pas une approbation de ce produit par Statistique Canada.')} <a href="/assets/data/unemployment-quebec-ontario.csv" download>{T('Download the data (CSV)','Télécharger les données (CSV)')}</a></figcaption>
-  <details><summary>{T('Show the data as a table','Afficher les données en tableau')}</summary><div class="tbl" tabindex="0" role="region" aria-label="{T('Data table','Tableau de données')}"><table><thead><tr><th scope="col">{T('Year','Année')}</th><th scope="col">Québec (%)</th><th scope="col">Ontario (%)</th></tr></thead><tbody>{table}</tbody></table></div></details>
-</figure>"""
     q_, f_, d_ = T("Question", "Question"), T("Finding", "Résultat"), T("Data and method", "Données et méthode")
     nb = T("", " ")
     pubs = pub("Parents’ Perceptions of Their Children’s Mental Health during COVID‑19: Evidence from Canada" if LANG == "en" else '<span lang="en">Parents’ Perceptions of Their Children’s Mental Health during COVID‑19: Evidence from Canada</span>',
@@ -252,7 +198,6 @@ def research():
         "J’utilise l’économétrie et l’apprentissage automatique pour étudier les marchés du travail, la santé et la performance des entreprises, à partir de grandes bases de données nationales et internationales."),
         f'<div class="actions"><a class="btn ghost" href="{SCHOLAR}" {EXT}>Google Scholar</a><a class="btn ghost" href="{ORCID}" {EXT}>ORCID</a></div>') + '<div class="wrap">' + \
         sec(T("Peer reviewed publications", "Publications évaluées par les pairs"), pubs) + \
-        sec(T("Québec and Ontario trade places", "Le Québec et l’Ontario échangent leurs places"), chart, full=True, id="chart") + \
         sec(T("Current work", "Travaux en cours"), f"""<ul class="rows">
       <li><h3>{T('Labour market analysis in Québec','Analyse du marché du travail au Québec')}</h3><p>{T('At CEDEC, I analyze regional labour markets and community outcomes using Statistics Canada, ISQ, OECD and Services Québec data, with a focus on English speaking communities.','À la CEDEC, j’analyse les marchés du travail régionaux et la situation des communautés à partir de données de Statistique Canada, de l’ISQ, de l’OCDE et de Services Québec, en particulier pour les communautés d’expression anglaise.')}</p></li>
       <li><h3>{T('Regional indicators','Indicateurs régionaux')}</h3><p>{T('I build and maintain regional indicator databases on demographics, labour markets and community outcomes that feed briefs and economic profiles.','Je crée et tiens à jour des bases d’indicateurs régionaux sur la démographie, le marché du travail et la situation des communautés, qui alimentent des notes et des profils économiques.')}</p></li></ul>""") + \
@@ -261,7 +206,7 @@ def research():
       <li><h3 lang="en">Perception of Canadian Parents about Their Children’s Physical Health During COVID‑19: A Machine Learning Approach</h3><p>{T('M.Sc. thesis, HEC Montréal, 2024. Combines decision trees in Python with generalized ordered logit models in Stata on more than 24,000 Statistics Canada observations.','Mémoire de M. Sc., HEC Montréal, 2024. Combine des arbres de décision en Python et des modèles logit ordonnés généralisés dans Stata, sur plus de 24 000 observations de Statistique Canada.')}</p></li>
       <li><h3 lang="en">Parents’ Perceptions of Their Children’s Mental Health During COVID‑19: Evidence from Canada</h3><p>{T('M.A. thesis, Lebanese American University, 2021. Later published in','Mémoire de M.A., Lebanese American University, 2021. Publié ensuite dans')} <em>Social Science &amp; Medicine</em>.</p></li></ul>""") + \
         sec(T("Research interests", "Champs d’intérêt"), '<ul class="plain cols">' + "".join(f"<li>{i}</li>" for i in interests) + "</ul>") + \
-        sec(T("Service to journals", "Évaluation pour des revues"), f"<p>{T('Reviewer for','Évaluateur pour')} <em>SAGE Open</em>, <em>Public Health in Practice</em> {T('and','et')} <em>Global Economics Science</em>.</p>") + "</div>" + series()
+        sec(T("Service to journals", "Évaluation pour des revues"), f"<p>{T('Reviewer for','Évaluateur pour')} <em>SAGE Open</em>, <em>Public Health in Practice</em> {T('and','et')} <em>Global Economics Science</em>.</p>") + "</div>"
     art = lambda name, j, y, doi, co: {"@type": "ScholarlyArticle", "headline": name, "datePublished": y, "isPartOf": {"@type": "Periodical", "name": j}, "sameAs": "https://doi.org/" + doi,
         "author": [{"@id": SITE + "/#person"}] + [{"@type": "Person", "name": c} for c in co]}
     ld = {"@context": "https://schema.org", "@graph": [PERSON,

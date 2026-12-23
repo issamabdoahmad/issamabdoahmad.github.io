@@ -3,7 +3,7 @@ import csv, pathlib, base64
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent
 b = lambda p: base64.b64encode((R / p).read_bytes()).decode()
-D = [(float(r["quebec"]), float(r["ontario"])) for r in csv.DictReader(open(R / "assets/data/unemployment-quebec-ontario.csv"))]
+D = [(float(r["quebec"]), float(r["ontario"])) for r in csv.DictReader(open(R / "_src/ridge.csv"))]
 ridge = lambda k: "M0 230 " + " ".join(f"L{i*1200/49:.1f} {230-r[k]*14:.1f}" for i, r in enumerate(D)) + " L1200 230Z"
 FONT = f"@font-face{{font-family:S;src:url(data:font/woff2;base64,{b('assets/fonts/source-serif-4.woff2')});font-weight:200 900}}@font-face{{font-family:I;src:url(data:font/woff2;base64,{b('assets/fonts/inter.woff2')});font-weight:100 900}}"
 BASE = f"<style>{FONT}*{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;overflow:hidden;position:relative;background:linear-gradient(#dcebe8,#f4f8f7 80%);color:#12241d;font-family:I}}h1{{font:600 84px/1.05 S;letter-spacing:-.02em}}p{{font-size:33px;line-height:1.4;color:#4b5e56;margin-top:24px}}.c{{position:absolute;left:72px;top:92px;width:680px}}svg{{position:absolute;left:0;bottom:0}}</style>"
