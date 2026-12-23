@@ -202,6 +202,25 @@ def research():
     return shell("research", T("Research | Issam Abdo Ahmad", "Recherche | Issam Abdo Ahmad"), T("Publications and research by Issam Abdo Ahmad on labour markets, health and firm performance, with plain language summaries.", "Publications et recherches d’Issam Abdo Ahmad sur les marchés du travail, la santé et la performance des entreprises, avec des résumés en langage clair."), body, ld=ld)
 
 # ---------- teaching ----------
+# Short summaries of real Superprof reviews, in our own words: (first name, English, French).
+# To show a student's exact words instead, paste them here with quotation marks.
+REVIEWS = [
+    ("Jad", "Puts Issam ahead of every other tutor they have worked with on Superprof.", "Place Issam devant tous les autres tuteurs essayés sur Superprof."),
+    ("Arya", "Had steady support through a first year university economics course.", "A eu un soutien constant tout au long d’un cours d’économie de première année à l’université."),
+    ("Ibrahim", "Learned what mattered in each lecture and skipped the rest.", "A appris l’essentiel de chaque cours magistral, sans se perdre dans le superflu."),
+    ("Manmeet", "Never felt foolish for asking a question.", "Ne s’est jamais senti ridicule en posant une question."),
+    ("Dominic", "Liked seeing the notes take shape live on the iPad.", "A aimé voir les notes prendre forme en direct sur l’iPad."),
+    ("David", "Is a parent whose child passed a summer exam after four weeks of sessions.", "Est un parent dont l’enfant a réussi son examen d’été après quatre semaines de séances."),
+]
+def reviews():
+    based = lambda n: T(f"Summary of {n}’s review", f"Résumé de l’avis de {n}")
+    cards = "".join(f'<li class="rev"><p class="rev-t">{T(e, f)}</p><p class="rev-n">{based(n)}</p></li>' for n, e, f in REVIEWS)
+    arrow = lambda d: f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
+    return f"""<p>{T('Students rate me 5 out of 5 on Superprof, across 48 reviews. These are short summaries of some of them.','Les étudiants me donnent 5 sur 5 sur Superprof, avec 48 avis. Voici de courts résumés de quelques-uns.')}</p>
+<div class="deck" role="group" aria-label="{T('Student reviews','Avis des étudiants')}"><ul class="revs">{cards}</ul>
+<div class="deck-nav no-js-hide"><button type="button" class="arrow" data-go="-1" aria-label="{T('Previous review','Avis précédent')}">{arrow('M15 5l-7 7 7 7')}</button><span class="count" aria-live="polite"></span><button type="button" class="arrow" data-go="1" aria-label="{T('Next review','Avis suivant')}">{arrow('M9 5l7 7-7 7')}</button></div></div>
+<p><a href="{SUPERPROF}" {EXT}>{T('Read the full reviews on Superprof','Lire les avis complets sur Superprof')}</a></p>"""
+
 def teaching():
     knob = lambda k, label, lo, hi: f'<div class="knob"><label for="k{k}">{label}<output id="o{k}" for="k{k}">0</output></label><input type="range" id="k{k}" min="{lo}" max="{hi}" value="0" step="1"></div>'
     area = lambda i, c, n: f'<div style="--c:{c}"><dt>{n}</dt><dd id="{i}"></dd></div>'
@@ -247,6 +266,7 @@ def teaching():
           "J’accompagne des étudiants universitaires et collégiaux, surtout en introduction à la microéconomie et à la macroéconomie. J’ai plus de sept ans d’expérience en tutorat privé et, depuis 2022, je suis classé premier parmi plus de 500 tuteurs canadiens en économie sur Superprof, grâce à des avis cinq étoiles constants."),
         f'<div class="actions"><a class="btn" href="{CALENDLY}" {EXT}>{T("Book a free 15 minute consultation","Réserver une consultation gratuite de 15 minutes")}</a><a class="btn ghost" href="{SUPERPROF}" {EXT}>{T("Read my reviews on Superprof","Lire mes avis sur Superprof")}</a></div>') + '<div class="wrap">' + \
         sec(T("Try a market", "Essayez un marché"), lab, full=True, id="market") + \
+        sec(T("What students say", "Ce qu’en disent les étudiants"), reviews(), id="reviews") + \
         sec(T("What I teach", "Ce que j’enseigne"), '<ul class="rows">' + "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in topics) + "</ul>") + \
         sec(T("Rates", "Tarifs"), f"""<p class="price">{T('$50','50 $')} <span>{T('CAD per hour, online','CA l’heure, en ligne')}</span></p><p>{T('In person sessions in Montréal cost extra and depend on availability, so please ask when you book.','Les séances en personne à Montréal coûtent un supplément et dépendent des disponibilités. Demandez-moi au moment de réserver.')}</p>""") + \
         sec(T("How it works", "Comment ça marche"), f"""<ol class="steps">

@@ -26,9 +26,30 @@
         io.unobserve(e.target);
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
-    $$(".hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack").forEach(function (el) { io.observe(el); });
+    $$(".hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck").forEach(function (el) { io.observe(el); });
     window.animReady = true;
   }
+
+  // Review deck: arrows, swipe, or left and right keys. It never moves by itself.
+  $$(".deck").forEach(function (deck) {
+    var cards = $$(".rev", deck), n = cards.length, cur = 0, x0 = null;
+    var place = function () {
+      cards.forEach(function (c, i) {
+        var p = (i - cur + n) % n;
+        c.dataset.p = p === n - 1 ? "out" : p;
+        c.setAttribute("aria-hidden", String(p !== 0));
+      });
+      $(".count", deck).textContent = (cur + 1) + (fr ? " sur " : " of ") + n;
+    };
+    var go = function (d) { cur = (cur + d + n) % n; place(); };
+    $$("[data-go]", deck).forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.go); }); });
+    deck.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+    var pile = $(".revs", deck);
+    pile.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+    pile.addEventListener("pointerup", function (e) { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(e.clientX < x0 ? 1 : -1); x0 = null; });
+    pile.addEventListener("pointercancel", function () { x0 = null; });
+    place();
+  });
 
   // Copy a citation
   $$("[data-copy]").forEach(function (b) {
