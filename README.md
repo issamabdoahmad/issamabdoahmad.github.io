@@ -20,4 +20,4 @@ The pages are generated. Do not edit the `.html` files by hand, because the next
 
 Keep `CNAME` and `google229d0d86ad0c3923.html`: they connect the domain and Google Search Console.
 
-The previous design is saved under the git tag `before-redesign`.
+The previous design is commit `b095053` in the history.
