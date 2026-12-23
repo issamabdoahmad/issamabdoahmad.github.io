@@ -290,24 +290,63 @@ ICON = {
 # {"title": ("English", "Français"), "date": ("...", "..."), "text": ("...", "..."), "link": "https://..."}
 NEXT_HIKES = []
 
+# Packing list. "all" shows in both seasons.
+PACK = [
+  (("Required", "Obligatoire"), [
+    ("summer", "Hiking shoes with good grip", "Chaussures de randonnée avec une bonne adhérence"),
+    ("summer", "Layers for changing weather", "Plusieurs couches de vêtements"),
+    ("winter", "Winter boots", "Bottes d’hiver"),
+    ("winter", "Warm layers", "Couches chaudes"),
+    ("winter", "Thick gloves", "Gants épais"),
+    ("winter", "Warm tuque", "Tuque chaude"),
+    ("all", "Small backpack for the trail", "Petit sac à dos pour le sentier"),
+    ("all", "Water, about 2 litres", "Eau, environ 2 litres"),
+    ("all", "Electrolytes", "Électrolytes"),
+    ("all", "Lunch to eat midway, with a fork if you need one", "Lunch à manger à mi-chemin, avec une fourchette au besoin"),
+    ("all", "Snacks, such as fruit and protein bars", "Collations, comme des fruits et des barres protéinées"),
+    ("all", "Charged phone", "Téléphone chargé"),
+    ("all", "Power bank and charging cable", "Batterie externe et câble")]),
+  (("Recommended, and needed on some hikes", "Recommandé, et nécessaire pour certaines sorties"), [
+    ("winter", "Microspikes (light crampons)", "Crampons légers (microspikes)"),
+    ("all", "Waterproof jacket", "Manteau imperméable"),
+    ("all", "Headlamp for longer hikes", "Lampe frontale pour les longues sorties"),
+    ("all", "Sunglasses", "Lunettes de soleil"),
+    ("all", "Spare socks", "Chaussettes de rechange"),
+    ("winter", "Light gloves and a light tuque for the climb", "Gants légers et tuque légère pour la montée"),
+    ("winter", "Scarf or neck warmer", "Foulard ou cache-cou"),
+    ("summer", "Cap", "Casquette"),
+    ("summer", "Sunscreen", "Crème solaire"),
+    ("summer", "Mosquito repellent", "Chasse-moustiques"),
+    ("summer", "Swimsuit and towel, if we plan to swim", "Maillot et serviette, si une baignade est prévue")]),
+  (("Personal items", "Effets personnels"), [
+    ("all", "Keys, wallet, ID and health card", "Clés, portefeuille, pièce d’identité et carte d’assurance maladie"),
+    ("all", "Any medication you may need", "Vos médicaments, au besoin"),
+    ("all", "Bandages for blisters and small cuts", "Pansements pour les ampoules et les petites coupures"),
+    ("all", "Tissues and hand sanitizer", "Mouchoirs et désinfectant pour les mains"),
+    ("all", "Spare eyeglasses and a cleaning cloth, if you wear them", "Lunettes de rechange et chiffon, si vous en portez"),
+    ("all", "Small bag to carry out your garbage", "Petit sac pour rapporter vos déchets")]),
+  (("To leave in the car", "À laisser dans la voiture"), [
+    ("all", "Second bag for these items", "Deuxième sac pour ces articles"),
+    ("all", "Spare shoes", "Chaussures de rechange"),
+    ("all", "Dry change of clothes", "Vêtements de rechange secs"),
+    ("all", "Plastic bag for wet or muddy things", "Sac de plastique pour ce qui est mouillé ou boueux"),
+    ("all", "Toothbrush and toothpaste, or gum", "Brosse à dents et dentifrice, ou gomme")]),
+]
+
 def hiking():
-    i = 0
-    def items(cls, rows):
-        nonlocal i; out = ""
-        for r in rows:
-            i += 1; out += f'<label class="{cls}"><input type="checkbox" id="p{i}"><span>{r}</span></label>'
-        return out
-    need = items("all", T(["Water and electrolytes", "Snacks and your own lunch", "Small backpack", "Charged phone", "Power bank and charging cable"], ["Eau et électrolytes", "Collations et votre lunch", "Petit sac à dos", "Téléphone chargé", "Batterie externe et câble"])) + \
-           items("summer", T(["Proper hiking footwear", "Layers for changing weather"], ["Bonnes chaussures de randonnée", "Plusieurs couches de vêtements"])) + items("winter", T(["Winter boots", "Warm layers"], ["Bottes d’hiver", "Couches chaudes"]))
-    nice = items("all", T(["Waterproof jacket", "Sunglasses", "Headlamp for longer hikes"], ["Manteau imperméable", "Lunettes de soleil", "Lampe frontale pour les longues sorties"])) + \
-           items("summer", T(["Cap", "Sunscreen", "Mosquito repellent", "Swimsuit, towel and dry clothes if we plan to swim"], ["Casquette", "Crème solaire", "Chasse-moustiques", "Maillot, serviette et vêtements secs si une baignade est prévue"])) + items("winter", T(["Microspikes"], ["Crampons légers (microspikes)"]))
-    pack = f"""<p class="body">{T('Check things off as you pack. Your list is saved on this device only. The details of each hike have the final word.','Cochez au fur et à mesure. Votre liste est enregistrée sur cet appareil seulement. Les détails de chaque sortie ont toujours priorité.')}</p>
+    k = 0 if LANG == "en" else 1
+    i, groups = 0, ""
+    for name, rows in PACK:
+        inner = ""
+        for cls, *text in rows:
+            i += 1; inner += f'<label class="{cls}"><input type="checkbox" id="k{i}"><span>{text[k]}</span></label>'
+        groups += f'<div role="group" aria-labelledby="g{i}"><h3 id="g{i}">{name[k]}</h3>{inner}</div>'
+    pack = f"""<p class="body">{T('Choose the season, then check things off as you pack. Your list is saved on this device only. The details of each hike have the final word.','Choisissez la saison, puis cochez au fur et à mesure. Votre liste est enregistrée sur cet appareil seulement. Les détails de chaque sortie ont toujours priorité.')}</p>
 <div class="pack">
   <fieldset class="season no-js-hide"><legend class="sr">{T('Season','Saison')}</legend><label><input type="radio" name="season" value="summer"><span>{T('Warm season','Saison chaude')}</span></label> <label><input type="radio" name="season" value="winter"><span>{T('Winter','Hiver')}</span></label></fieldset>
-  <div class="packs"><div><h3>{T('Required','Obligatoire')}</h3>{need}</div><div><h3>{T('Recommended, and needed on some hikes','Recommandé, et nécessaire pour certaines sorties')}</h3>{nice}</div></div>
+  <div class="packs">{groups}</div>
   <p class="packed no-js-hide" aria-live="polite"></p> <button class="linkbtn no-js-hide" id="unpack" type="button">{T('Start over','Recommencer')}</button>
 </div>"""
-    k = 0 if LANG == "en" else 1
     nxt = sec(T("Next hike", "Prochaine sortie"), '<ul class="rows">' + "".join(f'<li><h3>{h["title"][k]}</h3><p>{h["date"][k]}. {h["text"][k]}</p><div class="actions"><a class="btn" href="{h["link"]}" {EXT}>{T("Details and reservation","Détails et réservation")}</a></div></li>' for h in NEXT_HIKES) + "</ul>") if NEXT_HIKES else ""
     body = f"""<section class="trip"><div class="wrap"><div class="trip-copy"><h1>MTLRoadTrips</h1>
   <p class="lead">{T('I hike for the views, for a climb worth the effort, and for a good day out with other people. I organized more than eight group hikes around Québec this past summer and fall, and you are welcome on the next one.','Je marche pour les points de vue, pour une montée qui en vaut la peine et pour une belle journée en bonne compagnie. J’ai organisé plus de huit randonnées de groupe au Québec l’été et l’automne derniers, et vous êtes les bienvenus à la prochaine.')}</p>
@@ -333,8 +372,8 @@ def guidelines():
       sec(T("Cancellation","Annulation"), P(T("Please note that your ticket is nonrefundable, nonexchangeable and nontransferable, because the car and trail access are arranged in advance for the group. The one exception is when I cancel a hike because of weather or safety. In that case I will tell you as soon as possible and refund you in full.","Veuillez noter que votre billet n’est ni remboursable, ni échangeable, ni transférable, car la voiture et l’accès aux sentiers sont organisés à l’avance pour le groupe. La seule exception est lorsque j’annule une sortie en raison de la météo ou de la sécurité. Dans ce cas, je vous préviens dès que possible et je vous rembourse intégralement."))) + \
       sec(T("Participation at your own risk","Participation à vos propres risques"), P(T("Hiking involves real risks, including uneven terrain, changing weather, wildlife and injury. By joining, you confirm that you understand these risks and that you take part at your own risk. I organize the outing and share the driving, but I am not a certified guide.","La randonnée comporte de vrais risques, dont un terrain accidenté, une météo changeante, la faune et les blessures. En participant, vous confirmez que vous comprenez ces risques et que vous participez à vos propres risques. J’organise la sortie et je partage la conduite, mais je ne suis pas un guide certifié."))) + \
       sec(T("Health and fitness","Santé et condition physique"), P(T("Please join only if you are in good health and fit enough for the distance, elevation and difficulty listed for each hike. If you are unsure, ask me before you book. I am happy to assist.","Participez seulement si vous êtes en bonne santé et assez en forme pour la distance, le dénivelé et la difficulté indiqués pour chaque sortie. En cas de doute, écrivez-moi avant de réserver. Je vous aiderai avec plaisir."))) + \
-      sec(T("What to bring","Quoi apporter"), P(T("<strong>Required on every hike:</strong> water and electrolytes, snacks, proper hiking footwear, layers for changing weather, a small backpack, a charged phone, a power bank, and a charging cable.","<strong>Obligatoire à chaque sortie :</strong> eau et électrolytes, collations, bonnes chaussures de randonnée, plusieurs couches de vêtements, petit sac à dos, téléphone chargé, batterie externe et câble."),
-        T("<strong>Recommended, and needed on some hikes:</strong> a waterproof jacket, a cap, sunglasses, sunscreen, mosquito repellent, a headlamp for longer hikes, and a swimsuit with a towel and dry clothes when we expect a swimming spot. The details of each hike will say what applies.","<strong>Recommandé, et nécessaire pour certaines sorties :</strong> manteau imperméable, casquette, lunettes de soleil, crème solaire, chasse-moustiques, lampe frontale pour les longues sorties, ainsi que maillot, serviette et vêtements secs lorsqu’une baignade est prévue. Les détails de chaque sortie préciseront ce qui s’applique."),
+      sec(T("What to bring","Quoi apporter"), P(T("<strong>Required on every hike:</strong> water and electrolytes, lunch and snacks, proper hiking footwear, layers for changing weather, a small backpack, a charged phone, a power bank, and a charging cable. <strong>In winter, also:</strong> winter boots, warm layers, thick gloves and a warm tuque.","<strong>Obligatoire à chaque sortie :</strong> eau et électrolytes, lunch et collations, bonnes chaussures de randonnée, plusieurs couches de vêtements, petit sac à dos, téléphone chargé, batterie externe et câble. <strong>En hiver, aussi :</strong> bottes d’hiver, couches chaudes, gants épais et tuque chaude."),
+        T("<strong>Recommended, and needed on some hikes:</strong> a waterproof jacket, a cap, sunglasses, sunscreen, mosquito repellent, a headlamp for longer hikes, microspikes in winter, and a swimsuit with a towel and dry clothes when we expect a swimming spot. The details of each hike will say what applies.","<strong>Recommandé, et nécessaire pour certaines sorties :</strong> manteau imperméable, casquette, lunettes de soleil, crème solaire, chasse-moustiques, lampe frontale pour les longues sorties, crampons légers en hiver, ainsi que maillot, serviette et vêtements secs lorsqu’une baignade est prévue. Les détails de chaque sortie préciseront ce qui s’applique."),
         f'<a href="{url("hiking")}#pack">{T("Use the interactive packing list","Utiliser la liste de bagages interactive")}</a>')) + \
       sec(T("On the day","Le jour même"), P(T("Please arrive on time at the meeting point and stay with the group. Delays of more than 5 to 10 minutes are not tolerated, and the group may leave without you. I may change the route or turn back if conditions become unsafe.","Arrivez à l’heure au point de rencontre et restez avec le groupe. Les retards de plus de 5 à 10 minutes ne sont pas tolérés, et le groupe pourrait partir sans vous. Je peux modifier l’itinéraire ou faire demi-tour si les conditions deviennent dangereuses."))) + \
       sec("Photos", P(T("Scenery photos may be shared online. When you reserve, I will ask whether you agree to appear in group photos shared on the MTLRoadTrips pages and this website. You can say no, and you can ask me at any time to remove a photo of you. Group photos include only people who said yes.","Des photos de paysages peuvent être publiées en ligne. Lors de la réservation, je vous demanderai si vous acceptez de figurer sur des photos de groupe publiées sur les pages MTLRoadTrips et sur ce site. Vous pouvez refuser, et vous pouvez me demander en tout temps de retirer une photo de vous. Les photos de groupe montrent seulement les personnes qui ont accepté.")) + \

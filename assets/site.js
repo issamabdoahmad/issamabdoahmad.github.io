@@ -137,7 +137,7 @@
   // Packing list, remembered on this device only
   var pack = $(".pack");
   if (pack) {
-    var KEY = "mtlroadtrips-pack", mem = {};
+    var KEY = "mtlroadtrips-pack-2", mem = {};
     try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
     var boxes = $$("input[type=checkbox]", pack), radios = $$("input[type=radio]", pack), packed = $(".packed", pack);
     var m = new Date().getMonth(), season = mem.season || (m >= 10 || m <= 2 ? "winter" : "summer");
