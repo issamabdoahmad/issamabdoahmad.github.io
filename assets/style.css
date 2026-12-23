@@ -228,6 +228,12 @@ html:not(.js) .needs-js { display: none; }
 .site-footer ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; }
 .site-footer a { color: var(--muted); display: inline-block; padding: 4px 0; }
 
+/* Gentle reveal: content fades in and rises as the page opens and as you scroll */
+.anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack) { opacity: 0; transform: translateY(20px); }
+.anim .portrait { transform: scale(.94); }
+.anim .in:is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack) { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms), transform .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms); }
+@media print { .anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack) { opacity: 1; transform: none; } }
+
 /* Move between pages without a hard flash, where supported */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 

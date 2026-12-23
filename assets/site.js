@@ -14,6 +14,22 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); btn.focus(); } });
   }
 
+  // Gentle reveal on open and on scroll. Items that appear together follow one another.
+  if (document.documentElement.classList.contains("anim")) {
+    var io = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.forEach(function (e) {
+        var above = e.boundingClientRect.bottom < 0;
+        if (!e.isIntersecting && !above) return;
+        if (!above) e.target.style.setProperty("--wait", Math.min(k++, 6) * 90 + "ms");
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
+    $$(".hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack").forEach(function (el) { io.observe(el); });
+    window.animReady = true;
+  }
+
   // Copy a citation
   $$("[data-copy]").forEach(function (b) {
     var label = b.textContent;

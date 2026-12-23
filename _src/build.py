@@ -66,7 +66,7 @@ def shell(page, title, desc, body, extra="", image="og-home", ld=None):
   <link rel="preload" href="/assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css?v={VER('assets/style.css')}">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>(function(d){{d.classList.add("js");if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){{d.classList.add("anim");setTimeout(function(){{if(!window.animReady)d.classList.remove("anim")}},3000)}}}})(document.documentElement)</script>
   <script src="/assets/site.js?v={VER('assets/site.js')}" defer></script>{ldtag}
 </head>
 <body>
