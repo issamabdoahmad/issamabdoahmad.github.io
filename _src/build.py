@@ -369,7 +369,8 @@ def organizer():
   <div><p class="hello">{T('Hi, I’m Issam.','Bonjour, je m’appelle Issam.')}</p>
   <p>{T('I live in Montréal, and I love exploring new places in Québec, enjoying the drive, and ending a climb with a good view.','J’habite à Montréal, et j’aime découvrir de nouveaux endroits au Québec, profiter de la route et terminer une montée devant une belle vue.')}</p>
   <p>{T('I organize the outings myself and hike with the group. If you have a question before you join, write to me and I will answer you personally.','J’organise les sorties moi-même et je marche avec le groupe. Si vous avez une question avant de participer, écrivez-moi et je vous répondrai personnellement.')}</p>
-  <p>{T('I am an organizer, not a certified guide, so please','Je suis organisateur, et non guide certifié. Avant de réserver, veuillez')} <a href="{url('hiking-guidelines')}">{T('read the guidelines','lire les consignes')}</a>{T(' before you book.','.')}</p></div></div>""", full=True, id="organizer")
+  <p>{T('I am an organizer, not a certified guide, so please','Je suis organisateur, et non guide certifié. Avant de réserver, veuillez')} <a href="{url('hiking-guidelines')}">{T('read the guidelines','lire les consignes')}</a>{T(' before you book.','.')}</p>
+  <p><a href="{ME}{T('/','/fr/')}" {EXT}>{T('More about me on my personal site','En savoir plus sur moi sur mon site personnel')}</a></p></div></div>""", full=True, id="organizer")
 
 def hiking():
     k = 0 if LANG == "en" else 1
