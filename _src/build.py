@@ -9,7 +9,7 @@ import hashlib, html, json, pathlib, shutil
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ME = "https://issamabdoahmad.com"
 MTL = "https://mtlroadtrips.ca"   # second site: the hiking pages on their own, built from the same text
-MTL_LIVE = False                  # set to True once mtlroadtrips.ca opens; search engines are then told it is the main copy
+MTL_LIVE = True                   # set to True once mtlroadtrips.ca opens; search engines are then told it is the main copy
 SITE = ME
 LANG = "en"
 def T(en, fr): return en if LANG == "en" else fr
