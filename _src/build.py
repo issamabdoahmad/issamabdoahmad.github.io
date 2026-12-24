@@ -1,12 +1,16 @@
 """Builds every page of issamabdoahmad.com in English and French.
 
 Edit the text below, then run:  python3 _src/build.py
+The hiking pages are also written to ../mtlroadtrips, the site for mtlroadtrips.ca.
 T("English", "Francais") holds both languages side by side, so they stay in step.
 """
-import hashlib, html, json, pathlib
+import hashlib, html, json, pathlib, shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://issamabdoahmad.com"
+ME = "https://issamabdoahmad.com"
+MTL = "https://mtlroadtrips.ca"   # second site: the hiking pages on their own, built from the same text
+MTL_LIVE = False                  # set to True once mtlroadtrips.ca opens; search engines are then told it is the main copy
+SITE = ME
 LANG = "en"
 def T(en, fr): return en if LANG == "en" else fr
 
@@ -25,20 +29,44 @@ VER = lambda f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8]  # new addr
 
 # ---------- shell ----------
 PAGES = ["index", "research", "teaching", "hiking", "hiking-guidelines", "cv"]
-def url(page, lang=None):
+def url(page, lang=None, site=None):
     base = "/" if (lang or LANG) == "en" else "/fr/"
+    if (site or SITE) == MTL: page = {"hiking": "index", "hiking-guidelines": "guidelines"}.get(page, page)
     return base if page == "index" else f"{base}{page}.html"
 
 def shell(page, title, desc, body, extra="", image="og-home", ld=None):
     nav = [("index", T("Home", "Accueil")), ("research", T("Research", "Recherche")), ("teaching", T("Teaching", "Enseignement")),
            ("hiking", T("Hiking", "Randonnée")), ("cv", "CV")]
-    here = "hiking" if page == "hiking-guidelines" else page
+    mtl = SITE == MTL
+    if mtl:
+        nav = [("hiking", T("Hikes", "Randonnées")), ("hiking-guidelines", T("Guidelines", "Consignes"))]
+        title = title.replace(" | Issam Abdo Ahmad", "")
+    main = MTL if mtl or (MTL_LIVE and page.startswith("hiking")) else SITE
+    here = page if mtl else "hiking" if page == "hiking-guidelines" else page
     items = "".join(f'<li><a href="{url(p)}"{" aria-current=" + chr(34) + "page" + chr(34) if p == here else ""}>{n}</a></li>' for p, n in nav)
     other = "fr" if LANG == "en" else "en"
     real = page != "404"
-    links = (f'<link rel="canonical" href="{SITE}{url(page)}">\n  <link rel="alternate" hreflang="en" href="{SITE}{url(page,"en")}">\n'
-             f'  <link rel="alternate" hreflang="fr" href="{SITE}{url(page,"fr")}">\n  <link rel="alternate" hreflang="x-default" href="{SITE}{url(page,"en")}">'
+    at = lambda l: main + url(page, l, main)
+    links = (f'<link rel="canonical" href="{at(LANG)}">\n  <link rel="alternate" hreflang="en" href="{at("en")}">\n'
+             f'  <link rel="alternate" hreflang="fr" href="{at("fr")}">\n  <link rel="alternate" hreflang="x-default" href="{at("en")}">'
              if real else '<meta name="robots" content="noindex">')
+    me = f"""<span>&copy; 2026 Issam Abdo Ahmad ({T('also known as','aussi connu sous le nom d’')}{T(' ','')}Issam Ahmad), Montréal</span>
+      <ul>
+        <li><a href="mailto:{EMAIL}">{T('Email','Courriel')}</a></li>
+        <li><a href="{LINKEDIN}" {EXT}>LinkedIn</a></li>
+        <li><a href="{SCHOLAR}" {EXT}>Google Scholar</a></li>
+        <li><a href="{ORCID}" {EXT}>ORCID</a></li>
+      </ul>"""
+    foot = me if not mtl else f"""<span>&copy; 2026 MTLRoadTrips, {T('organized by Issam in Montréal','organisé par Issam à Montréal')}</span>
+      <ul>
+        <li><a href="mailto:{EMAIL}">{T('Email','Courriel')}</a></li>
+        <li><a href="{INSTAGRAM}" {EXT}>Instagram</a></li>
+        <li><a href="{FACEBOOK}" {EXT}>Facebook</a></li>
+        <li><a href="{WHATSAPP}" {EXT}>WhatsApp</a></li>
+      </ul>"""
+    brand = '<img src="/assets/img/icon-180.png" width="34" height="34" alt="">MTLRoadTrips' if mtl else "Issam Abdo Ahmad"
+    home_page = "hiking" if mtl else "index"
+    icon = '<link rel="icon" href="/assets/img/icon-180.png" type="image/png">' if mtl else '<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">'
     ldtag = f'\n  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
     ti, de = html.escape(title), html.escape(desc)
     return f"""<!DOCTYPE html>
@@ -50,7 +78,7 @@ def shell(page, title, desc, body, extra="", image="og-home", ld=None):
   <meta name="description" content="{de}">
   {links}
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Issam Abdo Ahmad">
+  <meta property="og:site_name" content="{'MTLRoadTrips' if mtl else 'Issam Abdo Ahmad'}">
   <meta property="og:locale" content="{T('en_CA','fr_CA')}">
   <meta property="og:title" content="{ti}">
   <meta property="og:description" content="{de}">
@@ -61,7 +89,7 @@ def shell(page, title, desc, body, extra="", image="og-home", ld=None):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f4f8f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e1a16" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+  {icon}
   <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
   <link rel="preload" href="/assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,10 +101,10 @@ def shell(page, title, desc, body, extra="", image="og-home", ld=None):
   <a class="skip" href="#main">{T('Skip to content','Aller au contenu')}</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="{url('index')}">Issam Abdo Ahmad</a>
+      <a class="brand" href="{url(home_page)}">{brand}</a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav aria-label="{T('Main','Principale')}"><ul class="nav" id="nav">{items}</ul></nav>
-      <a class="lang" href="{url(page if real else 'index', other)}" lang="{other}" hreflang="{other}">{'Français' if other == 'fr' else 'English'}</a>
+      <a class="lang" href="{url(page if real else home_page, other)}" lang="{other}" hreflang="{other}">{'Français' if other == 'fr' else 'English'}</a>
     </div>
   </header>
   <main id="main">
@@ -84,13 +112,7 @@ def shell(page, title, desc, body, extra="", image="og-home", ld=None):
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <span>&copy; 2026 Issam Abdo Ahmad ({T('also known as','aussi connu sous le nom d’')}{T(' ','')}Issam Ahmad), Montréal</span>
-      <ul>
-        <li><a href="mailto:{EMAIL}">{T('Email','Courriel')}</a></li>
-        <li><a href="{LINKEDIN}" {EXT}>LinkedIn</a></li>
-        <li><a href="{SCHOLAR}" {EXT}>Google Scholar</a></li>
-        <li><a href="{ORCID}" {EXT}>ORCID</a></li>
-      </ul>
+      {foot}
     </div>
   </footer>{extra}
 </body>
@@ -369,7 +391,7 @@ def hiking():
         sec(T("The price", "Le prix"), f"<p>{T('Each hike has one all inclusive price, shown before you reserve. It covers transportation and trail access fees. Bring your own lunch.','Chaque sortie a un prix unique tout compris, affiché avant la réservation. Il couvre le transport et les frais d’accès aux sentiers. Apportez votre lunch.')}</p>") + \
         sec(T("Pack your bag", "Préparez votre sac"), pack, full=True, id="pack") + \
         sec(T("Questions", "Des questions ?"), f"<p>{T('Not sure a hike is right for you? Ask me before you book.','Vous ne savez pas si une sortie vous convient ? Écrivez-moi avant de réserver.')}</p><div class=\"actions\"><a class=\"btn\" href=\"mailto:{EMAIL}?subject={T('Next%20group%20hike','Prochaine%20randonn%C3%A9e')}\">{T('Ask about the next hike','M’écrire au sujet de la prochaine sortie')}</a></div>") + "</div>"
-    ld = {"@context": "https://schema.org", "@type": "Organization", "name": "MTLRoadTrips", "url": SITE + url("hiking"), "logo": SITE + "/assets/img/mtlroadtrips-logo.png", "founder": {"@type": "Person", "@id": SITE + "/#person", "name": "Issam Abdo Ahmad"}, "sameAs": [INSTAGRAM, FACEBOOK]}
+    ld = {"@context": "https://schema.org", "@type": "Organization", "name": "MTLRoadTrips", "url": SITE + url("hiking"), "logo": SITE + "/assets/img/mtlroadtrips-logo.png", "sameAs": [INSTAGRAM, FACEBOOK]}
     return shell("hiking", T("MTLRoadTrips: group hikes from Montréal | Issam Abdo Ahmad", "MTLRoadTrips : randonnées de groupe depuis Montréal | Issam Abdo Ahmad"), T("Join MTLRoadTrips for group hikes and road trips around Québec from Montréal. How to join, what the price covers, and an interactive packing list.", "Joignez-vous à MTLRoadTrips pour des randonnées de groupe et des escapades au Québec depuis Montréal. Comment participer, ce que couvre le prix et une liste de bagages interactive."), body, image="og-hiking", ld=ld)
 
 def guidelines():
@@ -427,16 +449,33 @@ def nbsp(s):  # French spacing: no line break before : ; ? % $
     import re
     return re.sub(r"(?<=[\w)»>]) (?=[:;?!%$](?:[\s<\"]|$))", "\u00a0", s) if LANG == "fr" else s
 
-MAKE = dict(zip(PAGES, [home, research, teaching, hiking, guidelines, cv]))
-for LANG in ("en", "fr"):
-    out = ROOT if LANG == "en" else ROOT / "fr"
-    out.mkdir(exist_ok=True)
-    for p, f in MAKE.items(): (out / f"{p}.html").write_text(nbsp(f()), encoding="utf-8")
-LANG = "en"
-(ROOT / "404.html").write_text(notfound(), encoding="utf-8")
-alt = lambda p: "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{url(p, l)}"/>' for l in ("en", "fr"))
-(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-    + "".join(f"  <url><loc>{SITE}{url(p, l)}</loc>{alt(p)}</url>\n" for p in PAGES for l in ("en", "fr")) + "</urlset>\n")
-# icon: a ridge under a sun
+def sitemap(out, pages):
+    alt = lambda p: "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{url(p, l)}"/>' for l in ("en", "fr"))
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "".join(f"  <url><loc>{SITE}{url(p, l)}</loc>{alt(p)}</url>\n" for p in pages for l in ("en", "fr")) + "</urlset>\n")
+
+def write(out, make):
+    global LANG
+    for LANG in ("en", "fr"):
+        for p, f in make.items():
+            u = url(p); dest = out / (u[1:] + ("index.html" if u.endswith("/") else ""))
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(nbsp(f()), encoding="utf-8")
+    LANG = "en"
+    (out / "404.html").write_text(notfound(), encoding="utf-8")
+
 (ROOT / "assets/img/icon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#123c2e"/><circle cx="44" cy="20" r="9" fill="#f2b544"/><path d="M0 52L14 34L22 41L34 22L50 42L56 36L64 46V50a14 14 0 0 1-14 14H14A14 14 0 0 1 0 50Z" fill="#eaf4f0"/></svg>')
-print("built", len(PAGES) * 2 + 1, "pages")
+write(ROOT, dict(zip(PAGES, [home, research, teaching, hiking, guidelines, cv])))
+sitemap(ROOT, [p for p in PAGES if not (MTL_LIVE and p.startswith("hiking"))])
+
+# ---------- mtlroadtrips.ca ----------
+SITE, OUT = MTL, ROOT.parent / "mtlroadtrips"
+write(OUT, {"hiking": hiking, "hiking-guidelines": guidelines})
+sitemap(OUT, ["hiking", "hiking-guidelines"])
+for f in ["assets/style.css", "assets/site.js", "assets/img/mtlroadtrips-cover.webp", "assets/img/mtlroadtrips-logo.png", "assets/img/og-hiking.jpg", *(str(x.relative_to(ROOT)) for x in (ROOT / "assets/fonts").iterdir())]:
+    (OUT / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(ROOT / f, OUT / f)
+shutil.copy(ROOT / "_src/mtl-icon-180.png", OUT / "assets/img/icon-180.png")
+(OUT / "CNAME").write_text("mtlroadtrips.ca\n")
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {MTL}/sitemap.xml\n")
+(OUT / "README.md").write_text("# mtlroadtrips.ca\n\nThese files are generated. Edit the text in the `issamabdoahmad.github.io` repository (`_src/build.py`), run it, then push both repositories.\n")
+print("built both sites")

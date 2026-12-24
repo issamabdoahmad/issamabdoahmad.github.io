@@ -11,6 +11,7 @@ The pages are generated. Do not edit the `.html` files by hand, because the next
 | To change | Edit |
 |---|---|
 | Any text, link or price | `_src/build.py` |
+| The hiking pages on mtlroadtrips.ca | the same text in `_src/build.py`; the build writes that site to a `mtlroadtrips` folder beside this one |
 | The next hike | the `NEXT_HIKES` list in `_src/build.py` (empty means the section is hidden) |
 | Colours and layout | `assets/style.css` |
 | Interactive parts | `assets/site.js` |
