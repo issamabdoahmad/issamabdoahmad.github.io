@@ -26,7 +26,7 @@
         io.unobserve(e.target);
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
-    $$(".hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck").forEach(function (el) { io.observe(el); });
+    $$(".hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck, .meet > *").forEach(function (el) { io.observe(el); });
     window.animReady = true;
   }
 

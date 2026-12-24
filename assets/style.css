@@ -114,6 +114,7 @@ h3 { font-size: 1.2rem; line-height: 1.3; }
 .sec > h2 { font-size: 2.1rem; line-height: 1.12; }
 .sec h3 { font-family: var(--sans); font-size: 1.06rem; line-height: 1.4; }
 .sec > .full { grid-column: 1 / -1; }
+.sec > h2:has(+ .full) { grid-column: 1 / -1; }
 .body { max-width: 44em; }
 main { padding-bottom: 0; }
 @media (max-width: 800px) { .head { padding-top: 38px; } .sec { grid-template-columns: 1fr; padding: 50px 0; gap: 22px; } .sec > h2 { font-size: 1.95rem; } }
@@ -232,6 +233,9 @@ html:not(.js) .needs-js { display: none; }
 .trip .btn.ghost { background: transparent; color: var(--ridge-ink); border-color: var(--ridge-muted); }
 .trip .btn.ghost:hover { background: rgb(255 255 255 / .1); }
 @media (max-width: 800px) { .trip .wrap { grid-template-columns: 1fr; gap: 0; } .trip-pic { order: -1; margin: 0 -22px; min-height: 230px; } .trip-copy { padding: 34px 0 42px; } }
+.meet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.meet img { width: 100%; border-radius: 16px; }
+.hello { font: 600 1.5rem/1.3 var(--serif); }
 .pack { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; }
 .season { display: flex; gap: 8px; border: 0; padding: 0; margin: 0 0 18px; flex-wrap: wrap; }
 .season label { position: relative; cursor: pointer; }
@@ -246,6 +250,7 @@ html:not(.js) .needs-js { display: none; }
 .packs label:has(:checked) { color: var(--muted); text-decoration: line-through; }
 .js .pack[data-s="summer"] .winter, .js .pack[data-s="winter"] .summer { display: none; }
 .packed { margin: 16px 0 2px; font-weight: 600; }
+@media (max-width: 800px) { .meet { grid-template-columns: 1fr; gap: 22px; } }
 @media (max-width: 640px) { .packs { grid-template-columns: 1fr; gap: 28px; } .pack { padding: 18px; } }
 
 /* Contact band and footer */
@@ -258,10 +263,10 @@ html:not(.js) .needs-js { display: none; }
 .site-footer a { color: var(--muted); display: inline-block; padding: 4px 0; }
 
 /* Gentle reveal: content fades in and rises as the page opens and as you scroll */
-.anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck) { opacity: 0; transform: translateY(20px); }
+.anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck, .meet > *) { opacity: 0; transform: translateY(20px); }
 .anim .portrait { transform: scale(.94); }
-.anim .in:is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck) { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms), transform .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms); }
-@media print { .anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck) { opacity: 1; transform: none; } }
+.anim .in:is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck, .meet > *) { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms), transform .7s cubic-bezier(.22,.61,.36,1) var(--wait, 0ms); }
+@media print { .anim :is(.hero-copy > *, .portrait, .door, .contact > div, .head > *, .trip-copy > *, .sec > h2, .sec .body > p, .sec .body > .actions, .sec .body > .plain, .pub, .rows > li, .steps > li, .full > p, .lab, .pack, .deck, .meet > *) { opacity: 1; transform: none; } }
 
 /* Move between pages without a hard flash, where supported */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }

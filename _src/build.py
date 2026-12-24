@@ -363,6 +363,14 @@ PACK = [
     ("all", "Plastic bag for wet or muddy things", "Sac de plastique pour ce qui est mouillé ou boueux")]),
 ]
 
+def organizer():
+    """Only on mtlroadtrips.ca: the personal site already introduces Issam."""
+    return sec(T("Meet your organizer", "Votre organisateur"), f"""<div class="meet"><img src="/assets/img/issam-hiking.webp" width="1000" height="929" loading="lazy" alt="{T('Issam smiling on a snowy trail, with snow covered trees and a lake behind him','Issam, souriant sur un sentier enneigé, avec des arbres couverts de neige et un lac derrière lui')}">
+  <div><p class="hello">{T('Hi, I’m Issam.','Bonjour, je m’appelle Issam.')}</p>
+  <p>{T('I live in Montréal, and I love exploring new places in Québec, enjoying the drive, and ending a climb with a good view.','J’habite à Montréal, et j’aime découvrir de nouveaux endroits au Québec, profiter de la route et terminer une montée devant une belle vue.')}</p>
+  <p>{T('I organize the outings myself and hike with the group. If you have a question before you join, write to me and I will answer you personally.','J’organise les sorties moi-même et je marche avec le groupe. Si vous avez une question avant de participer, écrivez-moi et je vous répondrai personnellement.')}</p>
+  <p>{T('I am an organizer, not a certified guide, so please','Je suis organisateur, et non guide certifié. Avant de réserver, veuillez')} <a href="{url('hiking-guidelines')}">{T('read the guidelines','lire les consignes')}</a>{T(' before you book.','.')}</p></div></div>""", full=True, id="organizer")
+
 def hiking():
     k = 0 if LANG == "en" else 1
     i, groups = 0, ""
@@ -388,6 +396,7 @@ def hiking():
       <li><h3>{T('Read the guidelines','Lisez les consignes')}</h3><p>{T('They cover the risks, your fitness and the cancellation terms.','Elles portent sur les risques, votre condition physique et les modalités d’annulation.')} <a href="{url('hiking-guidelines')}">{T('Group hike guidelines','Consignes des randonnées de groupe')}</a></p></li>
       <li><h3>{T('Reserve your spot','Réservez votre place')}</h3><p>{T('Your spot is reserved once your Interac e-Transfer is received.','Votre place est réservée dès la réception de votre Virement Interac.')}</p></li>
       <li><h3>{T('Pack your bag and come','Préparez votre sac et venez')}</h3><p>{T('Be on time at the meeting point, and bring your own lunch.','Soyez à l’heure au point de rencontre et apportez votre lunch.')}</p></li></ol>""") + \
+        (organizer() if SITE == MTL else "") + \
         sec(T("The price", "Le prix"), f"<p>{T('Each hike has one all inclusive price, shown before you reserve. It covers transportation and trail access fees. Bring your own lunch.','Chaque sortie a un prix unique tout compris, affiché avant la réservation. Il couvre le transport et les frais d’accès aux sentiers. Apportez votre lunch.')}</p>") + \
         sec(T("Pack your bag", "Préparez votre sac"), pack, full=True, id="pack") + \
         sec(T("Questions", "Des questions ?"), f"<p>{T('Not sure a hike is right for you? Ask me before you book.','Vous ne savez pas si une sortie vous convient ? Écrivez-moi avant de réserver.')}</p><div class=\"actions\"><a class=\"btn\" href=\"mailto:{EMAIL}?subject={T('Next%20group%20hike','Prochaine%20randonn%C3%A9e')}\">{T('Ask about the next hike','M’écrire au sujet de la prochaine sortie')}</a></div>") + "</div>"
@@ -472,7 +481,7 @@ sitemap(ROOT, [p for p in PAGES if not (MTL_LIVE and p.startswith("hiking"))])
 SITE, OUT = MTL, ROOT.parent / "mtlroadtrips"
 write(OUT, {"hiking": hiking, "hiking-guidelines": guidelines})
 sitemap(OUT, ["hiking", "hiking-guidelines"])
-for f in ["assets/style.css", "assets/site.js", "assets/img/mtlroadtrips-cover.webp", "assets/img/mtlroadtrips-logo.png", "assets/img/og-hiking.jpg", *(str(x.relative_to(ROOT)) for x in (ROOT / "assets/fonts").iterdir())]:
+for f in ["assets/style.css", "assets/site.js", "assets/img/mtlroadtrips-cover.webp", "assets/img/mtlroadtrips-logo.png", "assets/img/issam-hiking.webp", "assets/img/og-hiking.jpg", *(str(x.relative_to(ROOT)) for x in (ROOT / "assets/fonts").iterdir())]:
     (OUT / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(ROOT / f, OUT / f)
 shutil.copy(ROOT / "_src/mtl-icon-180.png", OUT / "assets/img/icon-180.png")
 (OUT / "CNAME").write_text("mtlroadtrips.ca\n")
