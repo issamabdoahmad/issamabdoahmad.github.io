@@ -22,7 +22,7 @@ ORCID = "https://orcid.org/0000-0002-9265-6749"
 LINKEDIN = "https://www.linkedin.com/in/issamabdoahmad"
 INSTAGRAM = "https://www.instagram.com/mtlroadtrips/"
 FACEBOOK = "https://www.facebook.com/profile.php?id=61595516983085"
-WHATSAPP = "https://chat.whatsapp.com/HbyqGqVwiHNGXNXhmYGpWw"
+WHATSAPP = "https://whatsapp.com/channel/0029Vb9XD5m7j6g2ZA2up30M"
 EXT = 'target="_blank" rel="noopener"'
 
 VER = lambda f: hashlib.md5((ROOT / f).read_bytes()).hexdigest()[:8]  # new address whenever the file changes
